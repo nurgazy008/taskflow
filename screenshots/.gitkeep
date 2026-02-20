@@ -1,0 +1,13 @@
+# Screenshots
+
+This folder contains screenshots of the FinTrack Pro application.
+
+To add screenshots:
+1. Run the app in iPhone 16 Pro Max simulator
+2. Take screenshots using Cmd + S
+3. Save them in this folder with descriptive names:
+   - login.png
+   - dashboard.png
+   - transactions.png
+   - analytics.png
+   - profile.png
