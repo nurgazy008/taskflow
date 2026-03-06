@@ -20,6 +20,21 @@ struct CategorySpending {
     let percentage: Double
 }
 
+struct DailyTrendPoint {
+    let date: Date
+    let income: Double
+    let expenses: Double
+    let balance: Double
+}
+
+struct WeeklyTrendPoint {
+    let year: Int
+    let weekOfYear: Int
+    let income: Double
+    let expenses: Double
+    let balance: Double
+}
+
 class AnalyticsUseCase {
     private let transactionRepository: TransactionRepository
     
@@ -84,6 +99,70 @@ class AnalyticsUseCase {
                 totalExpenses: expenses,
                 balance: income - expenses,
                 transactionsCount: transactions.count
+            )
+        }
+    }
+
+    /// Returns a simple day‑by‑day trend for the last N days.
+    func getDailyTrend(lastNDays: Int = 7) async throws -> [DailyTrendPoint] {
+        let transactions = try await transactionRepository.getAllTransactions()
+        let calendar = Calendar.current
+        
+        let startDate = calendar.date(byAdding: .day, value: -lastNDays + 1, to: Date()) ?? Date()
+        let filtered = transactions.filter { $0.date >= calendar.startOfDay(for: startDate) }
+        
+        var buckets: [Date: [Transaction]] = [:]
+        for t in filtered {
+            let day = calendar.startOfDay(for: t.date)
+            buckets[day, default: []].append(t)
+        }
+        
+        let sortedDays = buckets.keys.sorted()
+        return sortedDays.map { day in
+            let dayTransactions = buckets[day] ?? []
+            let income = dayTransactions.filter { $0.type == .income }.reduce(0) { $0 + $1.amount }
+            let expenses = dayTransactions.filter { $0.type == .expense }.reduce(0) { $0 + $1.amount }
+            return DailyTrendPoint(date: day, income: income, expenses: expenses, balance: income - expenses)
+        }
+    }
+    
+    /// Returns a simple week‑by‑week trend for the last N weeks.
+    func getWeeklyTrend(lastNWeeks: Int = 4) async throws -> [WeeklyTrendPoint] {
+        let transactions = try await transactionRepository.getAllTransactions()
+        let calendar = Calendar.current
+        
+        let startDate = calendar.date(byAdding: .weekOfYear, value: -lastNWeeks + 1, to: Date()) ?? Date()
+        let filtered = transactions.filter { $0.date >= startDate }
+        
+        struct Key: Hashable {
+            let year: Int
+            let weekOfYear: Int
+        }
+        
+        var buckets: [Key: [Transaction]] = [:]
+        for t in filtered {
+            let comps = calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: t.date)
+            let key = Key(year: comps.yearForWeekOfYear ?? 0, weekOfYear: comps.weekOfYear ?? 0)
+            buckets[key, default: []].append(t)
+        }
+        
+        let sortedKeys = buckets.keys.sorted { lhs, rhs in
+            if lhs.year == rhs.year {
+                return lhs.weekOfYear < rhs.weekOfYear
+            }
+            return lhs.year < rhs.year
+        }
+        
+        return sortedKeys.map { key in
+            let weekTransactions = buckets[key] ?? []
+            let income = weekTransactions.filter { $0.type == .income }.reduce(0) { $0 + $1.amount }
+            let expenses = weekTransactions.filter { $0.type == .expense }.reduce(0) { $0 + $1.amount }
+            return WeeklyTrendPoint(
+                year: key.year,
+                weekOfYear: key.weekOfYear,
+                income: income,
+                expenses: expenses,
+                balance: income - expenses
             )
         }
     }

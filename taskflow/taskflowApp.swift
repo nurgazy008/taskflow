@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UserNotifications
 
 @main
 struct taskflowApp: App {
@@ -14,6 +15,9 @@ struct taskflowApp: App {
     init() {
         let container = AppContainer.shared
         _authViewModel = StateObject(wrappedValue: AuthViewModel(authUseCase: container.authUseCase))
+        
+         // Ask for notification permissions early in the app lifecycle.
+        NotificationService.shared.requestAuthorization()
     }
     
     var body: some Scene {

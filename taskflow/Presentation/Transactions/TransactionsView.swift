@@ -9,6 +9,7 @@ import SwiftUI
 
 struct TransactionsView: View {
     @StateObject private var viewModel: TransactionsViewModel
+    @State private var showCalendar = false
     
     init(viewModel: TransactionsViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -34,7 +35,10 @@ struct TransactionsView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    List {
+                    if showCalendar {
+                        CalendarTransactionsView(viewModel: viewModel)
+                    } else {
+                        List {
                         // Optional horizontal filter chips for priority.
                         if !TransactionPriority.allCases.isEmpty {
                             Section {
@@ -96,12 +100,19 @@ struct TransactionsView: View {
                                 }
                             }
                         }
+                        }
                     }
                 }
             }
             .navigationTitle("Transactions")
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    Button {
+                        showCalendar.toggle()
+                    } label: {
+                        Image(systemName: showCalendar ? "list.bullet" : "calendar")
+                    }
+                    
                     Button {
                         viewModel.showAddTransaction = true
                     } label: {

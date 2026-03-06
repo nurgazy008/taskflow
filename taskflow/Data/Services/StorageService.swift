@@ -14,6 +14,7 @@ class StorageService {
     private let currentUserKey = "currentUser"
     private let usersKey = "users"
     private let transactionsKey = "transactions"
+    private let cloudSyncService = CloudSyncService.shared
     
     private init() {}
     
@@ -95,5 +96,7 @@ class StorageService {
         if let data = try? JSONEncoder().encode(transactions) {
             userDefaults.set(data, forKey: transactionsKey)
         }
+        // Mirror local changes to iCloud key‑value storage.
+        cloudSyncService.syncTransactionsToCloud(transactions)
     }
 }

@@ -9,9 +9,11 @@ import Foundation
 
 class TransactionUseCase {
     private let transactionRepository: TransactionRepository
+    private let notificationService: NotificationService
     
-    init(transactionRepository: TransactionRepository) {
+    init(transactionRepository: TransactionRepository, notificationService: NotificationService = .shared) {
         self.transactionRepository = transactionRepository
+        self.notificationService = notificationService
     }
     
     func getAllTransactions() async throws -> [Transaction] {
@@ -23,6 +25,8 @@ class TransactionUseCase {
             throw TransactionError.invalidAmount
         }
         try await transactionRepository.createTransaction(transaction)
+        // Schedule a reminder for important (high‑priority) transactions.
+        notificationService.scheduleReminder(for: transaction)
     }
     
     func updateTransaction(_ transaction: Transaction) async throws {
@@ -30,9 +34,13 @@ class TransactionUseCase {
             throw TransactionError.invalidAmount
         }
         try await transactionRepository.updateTransaction(transaction)
+        // Update reminder after editing.
+        notificationService.cancelReminder(forTransactionId: transaction.id)
+        notificationService.scheduleReminder(for: transaction)
     }
     
     func deleteTransaction(id: String) async throws {
+        notificationService.cancelReminder(forTransactionId: id)
         try await transactionRepository.deleteTransaction(id: id)
     }
     

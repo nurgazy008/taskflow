@@ -67,6 +67,64 @@ struct AnalyticsView: View {
                             }
                         }
                         
+                        // Daily Trend
+                        if !viewModel.dailyTrend.isEmpty {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("Daily Trend (last 7 days)")
+                                    .font(.headline)
+                                    .padding(.horizontal)
+                                
+                                VStack(spacing: 8) {
+                                    ForEach(viewModel.dailyTrend, id: \.date) { point in
+                                        HStack {
+                                            Text(formatDay(point.date))
+                                                .font(.caption)
+                                                .foregroundColor(.secondary)
+                                            
+                                            Spacer()
+                                            
+                                            Text(formatCurrency(point.balance))
+                                                .font(.subheadline)
+                                                .foregroundColor(point.balance >= 0 ? .green : .red)
+                                        }
+                                    }
+                                }
+                                .padding()
+                                .background(Color(.systemGray6))
+                                .cornerRadius(16)
+                                .padding(.horizontal)
+                            }
+                        }
+                        
+                        // Weekly Trend
+                        if !viewModel.weeklyTrend.isEmpty {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("Weekly Trend (last 4 weeks)")
+                                    .font(.headline)
+                                    .padding(.horizontal)
+                                
+                                VStack(spacing: 8) {
+                                    ForEach(Array(viewModel.weeklyTrend.enumerated()), id: \.offset) { _, point in
+                                        HStack {
+                                            Text("Week \(point.weekOfYear), \(point.year)")
+                                                .font(.caption)
+                                                .foregroundColor(.secondary)
+                                            
+                                            Spacer()
+                                            
+                                            Text(formatCurrency(point.balance))
+                                                .font(.subheadline)
+                                                .foregroundColor(point.balance >= 0 ? .green : .red)
+                                        }
+                                    }
+                                }
+                                .padding()
+                                .background(Color(.systemGray6))
+                                .cornerRadius(16)
+                                .padding(.horizontal)
+                            }
+                        }
+                        
                         if viewModel.categorySpending.isEmpty && viewModel.monthlySummary.isEmpty {
                             VStack(spacing: 16) {
                                 Image(systemName: "chart.bar")
@@ -239,6 +297,21 @@ struct MonthlyChartView: View {
         formatter.maximumFractionDigits = 0
         return formatter.string(from: NSNumber(value: amount)) ?? "$0"
     }
+}
+
+// MARK: - Helpers
+
+private func formatDay(_ date: Date) -> String {
+    let formatter = DateFormatter()
+    formatter.dateStyle = .short
+    return formatter.string(from: date)
+}
+
+private func formatCurrency(_ amount: Double) -> String {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .currency
+    formatter.currencyCode = "USD"
+    return formatter.string(from: NSNumber(value: amount)) ?? "$0.00"
 }
 
 #Preview {
