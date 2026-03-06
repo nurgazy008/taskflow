@@ -105,12 +105,21 @@ struct DashboardView: View {
 struct TransactionRowView: View {
     let transaction: Transaction
     
+    /// Maps transaction priority to a color that works in Light & Dark Mode.
+    private var priorityColor: Color {
+        switch transaction.priority {
+        case .low: return .green
+        case .medium: return .orange
+        case .high: return .red
+        }
+    }
+    
     var body: some View {
         HStack {
             Image(systemName: transaction.category.icon)
                 .foregroundColor(Color(transaction.category.color))
                 .frame(width: 40, height: 40)
-                .background(Color(transaction.category.color).opacity(0.1))
+                .background(Color(.secondarySystemBackground))
                 .cornerRadius(8)
             
             VStack(alignment: .leading, spacing: 4) {
@@ -132,6 +141,17 @@ struct TransactionRowView: View {
                 Text(formatDate(transaction.date))
                     .font(.caption)
                     .foregroundColor(.secondary)
+                
+                // Small pill to indicate transaction priority.
+                Text(transaction.priority.displayName.capitalized)
+                    .font(.caption2)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(
+                        Capsule()
+                            .fill(priorityColor.opacity(0.15))
+                    )
+                    .foregroundColor(priorityColor)
             }
         }
         .padding(.vertical, 8)

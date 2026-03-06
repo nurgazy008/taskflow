@@ -35,6 +35,46 @@ struct TransactionsView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     List {
+                        // Optional horizontal filter chips for priority.
+                        if !TransactionPriority.allCases.isEmpty {
+                            Section {
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 8) {
+                                        Button {
+                                            viewModel.selectedPriority = nil
+                                        } label: {
+                                            Text("All")
+                                                .padding(.horizontal, 12)
+                                                .padding(.vertical, 6)
+                                                .background(
+                                                    Capsule()
+                                                        .fill(viewModel.selectedPriority == nil
+                                                              ? Color.accentColor.opacity(0.15)
+                                                              : Color(.secondarySystemBackground))
+                                                )
+                                        }
+                                        
+                                        ForEach(TransactionPriority.allCases) { priority in
+                                            Button {
+                                                viewModel.selectedPriority = priority
+                                            } label: {
+                                                Text(priority.displayName.capitalized)
+                                                    .padding(.horizontal, 12)
+                                                    .padding(.vertical, 6)
+                                                    .background(
+                                                        Capsule()
+                                                            .fill(viewModel.selectedPriority == priority
+                                                                  ? Color.accentColor.opacity(0.15)
+                                                                  : Color(.secondarySystemBackground))
+                                                    )
+                                            }
+                                        }
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                        }
+                        
                         ForEach(groupedTransactions.keys.sorted(by: >), id: \.self) { date in
                             Section(header: Text(formatSectionDate(date))) {
                                 ForEach(groupedTransactions[date] ?? []) { transaction in
@@ -78,12 +118,20 @@ struct TransactionsView: View {
             .refreshable {
                 await viewModel.loadTransactions()
             }
+            /// Native search bar in the navigation area.
+            /// Search text is handled by the ViewModel.
+            .searchable(
+                text: $viewModel.searchText,
+                placement: .navigationBarDrawer(displayMode: .automatic),
+                prompt: "Search by description or category"
+            )
         }
     }
     
     private var groupedTransactions: [Date: [Transaction]] {
         let calendar = Calendar.current
-        return Dictionary(grouping: viewModel.transactions) { transaction in
+        // Group already‑filtered transactions to keep search logic centralized.
+        return Dictionary(grouping: viewModel.filteredTransactions) { transaction in
             calendar.startOfDay(for: transaction.date)
         }
     }

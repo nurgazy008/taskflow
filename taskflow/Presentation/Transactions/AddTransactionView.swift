@@ -16,6 +16,8 @@ struct AddTransactionView: View {
     @State private var description = ""
     @State private var selectedType: TransactionType = .expense
     @State private var date = Date()
+    /// Local state for selected priority when creating a transaction.
+    @State private var selectedPriority: TransactionPriority = .medium
     @State private var isLoading = false
     @State private var errorMessage: String?
     
@@ -49,6 +51,16 @@ struct AddTransactionView: View {
                             .tag(category)
                         }
                     }
+                }
+                
+                Section("Priority") {
+                    Picker("Priority", selection: $selectedPriority) {
+                        ForEach(TransactionPriority.allCases) { priority in
+                            Text(priority.displayName.capitalized)
+                                .tag(priority)
+                        }
+                    }
+                    .pickerStyle(.segmented)
                 }
                 
                 Section("Description") {
@@ -99,7 +111,8 @@ struct AddTransactionView: View {
             category: selectedCategory,
             description: description.isEmpty ? selectedCategory.name : description,
             date: date,
-            type: selectedType
+            type: selectedType,
+            priority: selectedPriority
         )
         
         Task {

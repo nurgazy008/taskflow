@@ -21,7 +21,7 @@ struct TransactionDetailView: View {
                     Image(systemName: transaction.category.icon)
                         .foregroundColor(Color(transaction.category.color))
                         .frame(width: 50, height: 50)
-                        .background(Color(transaction.category.color).opacity(0.1))
+                        .background(Color(.secondarySystemBackground))
                         .cornerRadius(12)
                     
                     VStack(alignment: .leading, spacing: 4) {
@@ -29,6 +29,11 @@ struct TransactionDetailView: View {
                             .font(.headline)
                         Text(transaction.description)
                             .font(.subheadline)
+                            .foregroundColor(.secondary)
+                        
+                        // Priority label under the description.
+                        Text("Priority: \(transaction.priority.displayName.capitalized)")
+                            .font(.caption)
                             .foregroundColor(.secondary)
                     }
                     

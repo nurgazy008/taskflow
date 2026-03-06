@@ -17,6 +17,8 @@ struct EditTransactionView: View {
     @State private var description: String
     @State private var selectedType: TransactionType
     @State private var date: Date
+    /// Local editable copy of priority for this transaction.
+    @State private var selectedPriority: TransactionPriority
     @State private var isLoading = false
     @State private var errorMessage: String?
     
@@ -28,6 +30,7 @@ struct EditTransactionView: View {
         _description = State(initialValue: transaction.description)
         _selectedType = State(initialValue: transaction.type)
         _date = State(initialValue: transaction.date)
+        _selectedPriority = State(initialValue: transaction.priority)
     }
     
     var body: some View {
@@ -60,6 +63,16 @@ struct EditTransactionView: View {
                             .tag(category)
                         }
                     }
+                }
+                
+                Section("Priority") {
+                    Picker("Priority", selection: $selectedPriority) {
+                        ForEach(TransactionPriority.allCases) { priority in
+                            Text(priority.displayName.capitalized)
+                                .tag(priority)
+                        }
+                    }
+                    .pickerStyle(.segmented)
                 }
                 
                 Section("Description") {
@@ -111,7 +124,8 @@ struct EditTransactionView: View {
             category: selectedCategory,
             description: description.isEmpty ? selectedCategory.name : description,
             date: date,
-            type: selectedType
+            type: selectedType,
+            priority: selectedPriority
         )
         
         Task {
