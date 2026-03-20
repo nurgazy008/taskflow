@@ -38,6 +38,17 @@ class TransactionUseCase {
         notificationService.cancelReminder(forTransactionId: transaction.id)
         notificationService.scheduleReminder(for: transaction)
     }
+
+    /// Persists a transaction update without touching notification scheduling.
+    /// Useful for UI-only changes like toggling subtasks completion.
+    func updateTransactionPersistOnly(_ transaction: Transaction) async throws {
+        // Keep the same guard to avoid persisting invalid transaction states.
+        // (The app already relies on `amount > 0` for created/updated transactions.)
+        guard transaction.amount > 0 else {
+            throw TransactionError.invalidAmount
+        }
+        try await transactionRepository.updateTransaction(transaction)
+    }
     
     func deleteTransaction(id: String) async throws {
         notificationService.cancelReminder(forTransactionId: id)

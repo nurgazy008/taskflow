@@ -20,6 +20,10 @@ struct AddTransactionView: View {
     @State private var selectedPriority: TransactionPriority = .medium
     @State private var isLoading = false
     @State private var errorMessage: String?
+
+    // MARK: - Subtasks state
+    @State private var newSubtaskTitle: String = ""
+    @State private var subtasks: [Subtask] = []
     
     var body: some View {
         NavigationStack {
@@ -65,6 +69,43 @@ struct AddTransactionView: View {
                 
                 Section("Description") {
                     TextField("Add note", text: $description)
+                }
+
+                Section("Subtasks") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        TextField("New subtask title", text: $newSubtaskTitle)
+                        
+                        Button {
+                            let trimmed = newSubtaskTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+                            guard !trimmed.isEmpty else { return }
+                            subtasks.append(Subtask(title: trimmed))
+                            newSubtaskTitle = ""
+                        } label: {
+                            HStack {
+                                Image(systemName: "plus")
+                                Text("Add Subtask")
+                            }
+                        }
+                        
+                        if subtasks.isEmpty {
+                            Text("No subtasks yet")
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                        } else {
+                            ForEach(subtasks) { subtask in
+                                Toggle(subtask.title, isOn: Binding(
+                                    get: {
+                                        subtasks.first(where: { $0.id == subtask.id })?.isCompleted ?? false
+                                    },
+                                    set: { newValue in
+                                        if let idx = subtasks.firstIndex(where: { $0.id == subtask.id }) {
+                                            subtasks[idx].isCompleted = newValue
+                                        }
+                                    }
+                                ))
+                            }
+                        }
+                    }
                 }
                 
                 Section("Date") {
@@ -112,7 +153,8 @@ struct AddTransactionView: View {
             description: description.isEmpty ? selectedCategory.name : description,
             date: date,
             type: selectedType,
-            priority: selectedPriority
+            priority: selectedPriority,
+            subtasks: subtasks
         )
         
         Task {

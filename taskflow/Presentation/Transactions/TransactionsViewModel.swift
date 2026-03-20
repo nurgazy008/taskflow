@@ -90,4 +90,36 @@ class TransactionsViewModel: ObservableObject {
         try await transactionUseCase.updateTransaction(transaction)
         await loadTransactions()
     }
+
+    /// Updates a single subtask completion state and persists it.
+    /// This path avoids notification scheduling/cancellation so subtask toggles stay "UI-only".
+    func updateSubtaskCompletion(
+        transactionId: String,
+        subtaskId: String,
+        isCompleted: Bool
+    ) async {
+        guard let transactionIndex = transactions.firstIndex(where: { $0.id == transactionId }) else {
+            return
+        }
+        guard let subtaskIndex = transactions[transactionIndex].subtasks.firstIndex(where: { $0.id == subtaskId }) else {
+            return
+        }
+        
+        var updatedTransaction = transactions[transactionIndex]
+        updatedTransaction.subtasks[subtaskIndex].isCompleted = isCompleted
+
+        // Update local in-memory state first for snappy UI.
+        transactions[transactionIndex] = updatedTransaction
+        errorMessage = nil
+        
+        do {
+            try await transactionUseCase.updateTransactionPersistOnly(updatedTransaction)
+            await loadTransactions()
+        } catch {
+            self.errorMessage = error.localizedDescription
+            // Roll back local state if persistence failed.
+            // (We do a full reload below anyway, but this keeps state correct during the failure window.)
+            await loadTransactions()
+        }
+    }
 }

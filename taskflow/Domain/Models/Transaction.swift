@@ -36,6 +36,16 @@ struct Transaction: Identifiable, Codable {
     
     /// New property to support a simple priority system.
     var priority: TransactionPriority
+
+    /// Subtasks belonging to this transaction (used for the subtasks feature).
+    var subtasks: [Subtask] = []
+
+    /// Derived data for subtasks progress.
+    var completedSubtasksCount: Int { subtasks.filter { $0.isCompleted }.count }
+    var totalSubtasksCount: Int { subtasks.count }
+    var subtasksProgressText: String {
+        "\(completedSubtasksCount)/\(totalSubtasksCount)"
+    }
     
     init(
         id: String = UUID().uuidString,
@@ -44,7 +54,8 @@ struct Transaction: Identifiable, Codable {
         description: String,
         date: Date = Date(),
         type: TransactionType,
-        priority: TransactionPriority = .medium
+        priority: TransactionPriority = .medium,
+        subtasks: [Subtask] = []
     ) {
         self.id = id
         self.amount = amount
@@ -53,6 +64,7 @@ struct Transaction: Identifiable, Codable {
         self.date = date
         self.type = type
         self.priority = priority
+        self.subtasks = subtasks
     }
 }
 
