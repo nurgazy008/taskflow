@@ -58,6 +58,17 @@ class TransactionsViewModel: ObservableObject {
         }
     }
     
+    /// True when search or at least one filter is applied.
+    var hasActiveFilters: Bool {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || selectedPriority != nil
+    }
+    
+    /// Reset all search/filter state to default values.
+    func clearFilters() {
+        searchText = ""
+        selectedPriority = nil
+    }
+    
     func loadTransactions() async {
         isLoading = true
         errorMessage = nil

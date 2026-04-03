@@ -118,6 +118,13 @@ struct TransactionsView: View {
             }
             .navigationTitle("Transactions")
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    if viewModel.hasActiveFilters {
+                        Button("Clear") {
+                            viewModel.clearFilters()
+                        }
+                    }
+                }
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Button {
                         showCalendar.toggle()
